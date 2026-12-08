@@ -47,7 +47,7 @@ export function Home() {
         {categories.length ? (
           <div className="category-grid">
             {categories.map((category, index) => (
-              <Reveal key={category.id} delay={index * 70}>
+              <Reveal key={category.id}>
                 <Link to={`/${category.slug}`} className={`category-tile category-tone-${index % 3}`}>
                   {category.hero_image && <img src={category.hero_image} alt="" loading="lazy" />}
                   <span className="category-index">0{index + 1} / SPORT</span>
@@ -72,7 +72,7 @@ export function Home() {
           <Link className="text-link" to="/shop">View all products <ArrowRight size={16} /></Link>
         </div>
         {loading ? <Loading label="Loading featured gear" /> : error ? <ErrorMessage message={error} /> : products.length ? (
-          <div className="product-grid">{products.slice(0, 4).map((product, index) => <Reveal key={product.id} delay={index * 60}><ProductCard product={product} /></Reveal>)}</div>
+          <div className="product-grid">{products.slice(0, 4).map((product) => <Reveal key={product.id}><ProductCard product={product} /></Reveal>)}</div>
         ) : <EmptyState title="Curating the first collection." body="Featured products added in the admin dashboard will appear here. No sample prices or ratings are shown." />}
       </section>
     </>
