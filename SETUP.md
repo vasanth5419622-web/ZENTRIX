@@ -91,6 +91,7 @@ In **Authentication → URL Configuration**:
 - Set the local site URL to `http://localhost:5173`.
 - Add the local origin to the redirect URL allow-list.
 - Configure email confirmation according to the project's needs. With confirmation enabled, registration asks the user to confirm by email before signing in.
+- If Supabase rate-limits a confirmation email, the registration page provides a resend button after the user waits for the Supabase limit to reset. No local countdown is shown because Supabase does not provide an exact reset time; the resend remains subject to Supabase's server-side limits.
 - Add the production site URL and its callback URLs after deployment.
 
 Registration creates a `customer` profile through a database trigger. Cart and wishlist routes require sign-in. Database RLS remains authoritative even if a user edits or bypasses the frontend.

@@ -5,7 +5,7 @@ import { ProductCard, type CatalogProduct } from '../components/ProductCard';
 import { EmptyState, ErrorMessage, Loading } from '../components/Feedback';
 import { Reveal } from '../components/Reveal';
 import { getCategories, getProducts } from '../features/catalog/api';
-import { supabaseConfigured } from '../lib/supabase';
+import { errorMessage, supabaseConfigured } from '../lib/supabase';
 import type { Category } from '../types/database';
 
 export function Home() {
@@ -21,7 +21,7 @@ export function Home() {
         setCategories(nextCategories);
         setProducts(nextProducts);
       })
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load the storefront.'))
+      .catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load the storefront.')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -58,7 +58,7 @@ export function Home() {
               </Reveal>
             ))}
           </div>
-        ) : <EmptyState title="Your next game is waiting." body="Sports categories will appear here once Supabase is connected and configured." />}
+        ) : <EmptyState title="Your next game is waiting." body="Sports categories will appear after the Supabase database migrations are applied." />}
       </section>
 
       <section className="feature-band" id="story">

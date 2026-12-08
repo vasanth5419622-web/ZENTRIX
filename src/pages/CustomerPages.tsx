@@ -4,7 +4,7 @@ import { ArrowRight, Heart, MapPin, Minus, Plus, Trash2 } from 'lucide-react';
 import { EmptyState, ErrorMessage, Loading } from '../components/Feedback';
 import { ProductCard, type CatalogProduct } from '../components/ProductCard';
 import { useAuth } from '../features/auth/AuthProvider';
-import { requireSupabase, supabaseConfigured } from '../lib/supabase';
+import { errorMessage, requireSupabase, supabaseConfigured } from '../lib/supabase';
 import type { Address, Order } from '../types/database';
 
 type CartLine = { product: CatalogProduct; quantity: number };
@@ -73,7 +73,7 @@ export function CartPage() {
 
   useEffect(() => {
     if (!supabaseConfigured) return;
-    refresh().catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load your cart.'))
+    refresh().catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load your cart.')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -89,7 +89,7 @@ export function CartPage() {
       }
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to update this cart item.');
+      setError(errorMessage(cause, 'Unable to update this cart item.'));
     }
   }
 
@@ -104,7 +104,7 @@ export function CartPage() {
       await refresh();
       navigate('/orders', { state: { createdOrderId: data } });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to submit your order.');
+      setError(errorMessage(cause, 'Unable to submit your order.'));
     } finally {
       setBusy(false);
     }
@@ -187,7 +187,7 @@ export function WishlistPage() {
 
   useEffect(() => {
     if (!supabaseConfigured) return;
-    refresh().catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load your wishlist.'))
+    refresh().catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load your wishlist.')))
       .finally(() => setLoading(false));
   }, [user]);
 
@@ -199,7 +199,7 @@ export function WishlistPage() {
       if (deleteError) throw deleteError;
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to remove the item.');
+      setError(errorMessage(cause, 'Unable to remove the item.'));
     }
   }
 
@@ -228,7 +228,7 @@ export function ProfilePage() {
 
   useEffect(() => {
     if (!supabaseConfigured) return;
-    refreshAddresses().catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load your profile.'))
+    refreshAddresses().catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load your profile.')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -244,7 +244,7 @@ export function ProfilePage() {
       await refreshProfile();
       setMessage('Profile updated.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to update your profile.');
+      setError(errorMessage(cause, 'Unable to update your profile.'));
     } finally {
       setBusy(false);
     }
@@ -275,7 +275,7 @@ export function ProfilePage() {
       await refreshAddresses();
       setMessage('Shipping address saved.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to save this address.');
+      setError(errorMessage(cause, 'Unable to save this address.'));
     } finally {
       setBusy(false);
     }
@@ -288,7 +288,7 @@ export function ProfilePage() {
       if (deleteError) throw deleteError;
       await refreshAddresses();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to remove this address.');
+      setError(errorMessage(cause, 'Unable to remove this address.'));
     }
   }
 
@@ -299,7 +299,7 @@ export function ProfilePage() {
       if (defaultError) throw defaultError;
       await refreshAddresses();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to set the default address.');
+      setError(errorMessage(cause, 'Unable to set the default address.'));
     }
   }
 
@@ -358,7 +358,7 @@ export function OrdersPage() {
       setItems(itemRows ?? []);
       setReviewedItems(new Set((reviewRows ?? []).map((review) => `${review.order_id}:${review.product_id}`)));
     })()
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load your orders.'))
+      .catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load your orders.')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -409,7 +409,7 @@ function ReviewForm({ productId, orderId, onSubmitted }: { productId: string; or
       if (reviewError) throw reviewError;
       onSubmitted();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to submit your review.');
+      setError(errorMessage(cause, 'Unable to submit your review.'));
     } finally {
       setBusy(false);
     }

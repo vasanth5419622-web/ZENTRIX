@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ErrorMessage } from '../components/Feedback';
 import { useAuth } from '../features/auth/AuthProvider';
-import { requireSupabase, supabaseConfigured } from '../lib/supabase';
+import { errorMessage, isEmailRateLimitError, requireSupabase, supabaseConfigured } from '../lib/supabase';
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const register = mode === 'register';
@@ -17,6 +17,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [confirmationEmail, setConfirmationEmail] = useState('');
 
   useEffect(() => {
     if (user) navigate(destination, { replace: true });
@@ -31,14 +32,17 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     try {
       const client = requireSupabase();
       if (register) {
+        const submittedEmail = email.trim();
+        setConfirmationEmail('');
         const { data, error: signUpError } = await client.auth.signUp({
-          email,
+          email: submittedEmail,
           password,
           options: { data: { full_name: fullName.trim() } },
         });
         if (signUpError) throw signUpError;
         if (!data.session) {
-          setMessage('Check your email to confirm your account, then sign in.');
+          setConfirmationEmail(submittedEmail);
+          setMessage('Check your email to confirm your account. If it does not arrive, you can request another link below.');
         } else {
           navigate(destination, { replace: true });
         }
@@ -48,7 +52,35 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         navigate(destination, { replace: true });
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to authenticate. Please try again.');
+      if (register && isEmailRateLimitError(cause)) {
+        setConfirmationEmail(email.trim());
+        setError('Supabase has temporarily rate-limited confirmation emails. Wait for its limit to reset, then try resending below.');
+      } else {
+        setError(errorMessage(cause, 'Unable to authenticate. Please try again.'));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    if (!confirmationEmail || busy) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const { error: resendError } = await requireSupabase().auth.resend({
+        type: 'signup',
+        email: confirmationEmail,
+      });
+      if (resendError) throw resendError;
+      setMessage(`Confirmation email sent to ${confirmationEmail}. Check your inbox and spam folder.`);
+    } catch (cause) {
+      if (isEmailRateLimitError(cause)) {
+        setError('Supabase is still limiting confirmation emails. Wait for its limit to reset before trying again.');
+      } else {
+        setError(errorMessage(cause, 'Unable to resend the confirmation email. Please try again.'));
+      }
     } finally {
       setBusy(false);
     }
@@ -70,6 +102,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <label>Password<input required type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
           <button className="button button-dark" disabled={busy || !supabaseConfigured}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></button>
         </form>
+        {register && confirmationEmail && (
+          <button className="button button-outline" type="button" onClick={resendConfirmation} disabled={busy || !supabaseConfigured}>
+            {busy ? 'Please wait…' : 'Resend confirmation email'}
+          </button>
+        )}
         <p className="auth-switch">{register ? 'Already have an account?' : 'New to ZENTRIX?'} <Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
       </div>
     </section>

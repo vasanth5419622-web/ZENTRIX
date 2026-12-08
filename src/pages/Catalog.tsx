@@ -5,7 +5,7 @@ import { EmptyState, ErrorMessage, Loading } from '../components/Feedback';
 import { ProductCard, type CatalogProduct } from '../components/ProductCard';
 import { Reveal } from '../components/Reveal';
 import { getCategories, getCategoryBySlug, getProductTypes, getProducts } from '../features/catalog/api';
-import { supabaseConfigured } from '../lib/supabase';
+import { errorMessage, supabaseConfigured } from '../lib/supabase';
 import type { Category, ProductType } from '../types/database';
 
 export function Catalog() {
@@ -23,7 +23,7 @@ export function Catalog() {
 
   useEffect(() => {
     if (!supabaseConfigured) return;
-    getCategories().then(setCategories).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load categories.'));
+    getCategories().then(setCategories).catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load categories.')));
   }, []);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function Catalog() {
 
     const timer = window.setTimeout(() => {
       load().catch((cause: unknown) => {
-        if (active) setError(cause instanceof Error ? cause.message : 'Unable to load products.');
+        if (active) setError(errorMessage(cause, 'Unable to load products.'));
       }).finally(() => {
         if (active) setLoading(false);
       });

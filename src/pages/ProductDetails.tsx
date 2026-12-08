@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ErrorMessage, Loading } from '../components/Feedback';
 import { getProductBySlug } from '../features/catalog/api';
 import { useAuth } from '../features/auth/AuthProvider';
-import { requireSupabase, supabaseConfigured } from '../lib/supabase';
+import { errorMessage, requireSupabase, supabaseConfigured } from '../lib/supabase';
 import type { CatalogProduct } from '../components/ProductCard';
 
 export function ProductDetails() {
@@ -20,7 +20,7 @@ export function ProductDetails() {
   useEffect(() => {
     if (!supabaseConfigured) return;
     getProductBySlug(slug).then(setProduct)
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load this product.'))
+      .catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load this product.')))
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -37,7 +37,7 @@ export function ProductDetails() {
       if (rpcError) throw rpcError;
       setMessage('Added to your cart.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to add this product to your cart.');
+      setError(errorMessage(cause, 'Unable to add this product to your cart.'));
     } finally {
       setBusy(false);
     }
@@ -59,7 +59,7 @@ export function ProductDetails() {
       if (itemError) throw itemError;
       setMessage('Saved to your wishlist.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to update your wishlist.');
+      setError(errorMessage(cause, 'Unable to update your wishlist.'));
     } finally {
       setBusy(false);
     }

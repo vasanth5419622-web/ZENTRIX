@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { BarChart3, Check, Package, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { EmptyState, ErrorMessage, Loading } from '../components/Feedback';
-import { requireSupabase, supabaseConfigured } from '../lib/supabase';
+import { errorMessage, requireSupabase, supabaseConfigured } from '../lib/supabase';
 import type { Category, Json, Order, Product, ProductImage, ProductType } from '../types/database';
 
 type Review = { id: string; product_id: string; rating: number; title: string | null; body: string | null; is_approved: boolean; created_at: string };
@@ -101,7 +101,7 @@ export function AdminDashboard() {
 
   useEffect(() => {
     if (!supabaseConfigured) return;
-    refresh().catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load admin data.'))
+    refresh().catch((cause: unknown) => setError(errorMessage(cause, 'Unable to load admin data.')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -114,7 +114,7 @@ export function AdminDashboard() {
       await refresh();
       setMessage(success);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The requested change could not be saved.');
+      setError(errorMessage(cause, 'The requested change could not be saved.'));
     } finally {
       setBusy(false);
     }
