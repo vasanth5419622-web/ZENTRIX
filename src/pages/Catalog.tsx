@@ -90,7 +90,7 @@ export function Catalog() {
         </div>
       </div>
       {error ? <ErrorMessage message={error} /> : loading ? <Loading label="Finding your gear" /> : products.length ? (
-        <div className="product-grid">{products.map((product) => <Reveal key={product.id}><ProductCard product={product} /></Reveal>)}</div>
+        <div className="product-grid">{products.map((product, index) => <Reveal key={product.id} delay={(index % 4) * 60}><ProductCard product={product} /></Reveal>)}</div>
       ) : <EmptyState title="No gear found." body="Try another search or check back when the collection is updated." />}
     </section>
   );
