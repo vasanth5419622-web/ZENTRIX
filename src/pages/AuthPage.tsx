@@ -37,7 +37,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         const { data, error: signUpError } = await client.auth.signUp({
           email: submittedEmail,
           password,
-          options: { data: { full_name: fullName.trim() } },
+          options: {
+            data: { full_name: fullName.trim() },
+            emailRedirectTo: `${window.location.origin}/login`,
+          },
         });
         if (signUpError) throw signUpError;
         if (!data.session) {
@@ -72,6 +75,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       const { error: resendError } = await requireSupabase().auth.resend({
         type: 'signup',
         email: confirmationEmail,
+        options: { emailRedirectTo: `${window.location.origin}/login` },
       });
       if (resendError) throw resendError;
       setMessage(`Confirmation email sent to ${confirmationEmail}. Check your inbox and spam folder.`);

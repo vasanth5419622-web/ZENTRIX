@@ -88,11 +88,11 @@ The schema seeds Football, Cricket, and Volleyball initially. It intentionally d
 
 In **Authentication → URL Configuration**:
 
-- Set the local site URL to `http://localhost:5173`.
-- Add the local origin to the redirect URL allow-list.
+- Set the Site URL to the production Netlify site origin (for example, `https://your-site.netlify.app`).
+- Add the production origin and `https://your-site.netlify.app/login` to the redirect URL allow-list. For local development, also allow `http://localhost:5173` and `http://localhost:5173/login`.
 - Configure email confirmation according to the project's needs. With confirmation enabled, registration asks the user to confirm by email before signing in.
 - If Supabase rate-limits a confirmation email, the registration page provides a resend button after the user waits for the Supabase limit to reset. No local countdown is shown because Supabase does not provide an exact reset time; the resend remains subject to Supabase's server-side limits.
-- Add the production site URL and its callback URLs after deployment.
+- The app sets the confirmation email redirect to the current site's `/login` route. Supabase must allow that exact URL.
 
 Registration creates a `customer` profile through a database trigger. Cart and wishlist routes require sign-in. Database RLS remains authoritative even if a user edits or bypasses the frontend.
 
@@ -186,6 +186,8 @@ Do not stage `.env.local`, `node_modules`, `dist`, or files outside this project
 Build with `npm run build`; Vite outputs static files to `dist/`. Deploy `dist/` to a static host whose current free tier meets the project's needs (for example, Cloudflare Pages, Netlify, or Vercel). Free-tier terms can change, so check the provider before choosing.
 
 - Set the two `VITE_SUPABASE_*` values in the host's build environment.
+- In Netlify, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in **Project configuration → Environment variables**, then trigger a new deploy. Netlify does not automatically read the local `.env.local` file.
+- The `public/_redirects` SPA rule must be included in the deployed `dist` output so routes such as `/login` and `/register` work when opened directly or refreshed.
 - Configure SPA fallback/rewrite behavior so deep links such as `/products/...` return `index.html`.
 - Add the deployed domain to Supabase Auth redirect URLs.
 - Smoke-test sign-in, category/product reads, signed-in cart, unpaid order creation, and admin RLS from separate customer/admin accounts.

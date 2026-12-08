@@ -51,12 +51,21 @@ describe('AuthPage confirmation email recovery', () => {
     fireEvent.click(screen.getByRole('button', { name: /create account/i }));
 
     expect(await screen.findByText(/temporarily rate-limited confirmation emails/i)).toBeInTheDocument();
+    expect(authMocks.signUp).toHaveBeenCalledWith({
+      email: 'test@example.com',
+      password: 'secure-password',
+      options: {
+        data: { full_name: 'Test User' },
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
+    });
     await user.click(screen.getByRole('button', { name: 'Resend confirmation email' }));
 
     await waitFor(() => {
       expect(authMocks.resend).toHaveBeenCalledWith({
         type: 'signup',
         email: 'test@example.com',
+        options: { emailRedirectTo: `${window.location.origin}/login` },
       });
     });
     expect(await screen.findByText(/confirmation email sent to test@example.com/i)).toBeInTheDocument();
