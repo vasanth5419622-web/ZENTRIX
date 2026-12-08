@@ -43,11 +43,11 @@ img { display: block; max-width: 100%; }
 .brand { flex: 0 0 auto; font-family: var(--display); font-size: 27px; font-weight: 900; letter-spacing: -.055em; }
 .brand span { color: #8db000; }
 .main-nav { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 38px); }
-.main-nav a, .header-account { color: #5e6057; font-size: 12px; font-weight: 700; transition: color .18s ease; }
+.main-nav a, .header-account { color: #5e6057; font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .01em; transition: color .18s ease; }
 .main-nav a:hover, .main-nav a.active, .header-account:hover { color: var(--ink); }
 .header-actions { display: flex; align-items: center; gap: 20px; }
 .header-account { display: flex; align-items: center; gap: 8px; }
-.header-signout { display: flex; align-items: center; gap: 6px; padding: 5px 0; border: 0; color: #5e6057; background: transparent; font-size: 10px; font-weight: 700; }
+.header-signout { display: flex; align-items: center; gap: 6px; padding: 5px 0; border: 0; color: #5e6057; background: transparent; font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .01em; }
 .header-signout:hover { color: var(--ink); }
 .header-error { padding: 9px 5%; color: #7a2828; background: #f9e8e5; font-size: 11px; }
 .bag-link { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 50%; transition: background .2s, color .2s; }
