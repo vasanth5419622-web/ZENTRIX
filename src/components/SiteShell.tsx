@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, LogOut, Menu, ShoppingBag, UserRound, X } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider';
 import { getCategories } from '../features/catalog/api';
 import { errorMessage, requireSupabase, supabaseConfigured } from '../lib/supabase';
@@ -9,9 +9,27 @@ import type { Category } from '../types/database';
 export function SiteShell() {
   const { user, profile } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const initialLocation = useRef(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [signOutError, setSignOutError] = useState('');
+
+  useEffect(() => {
+    if (initialLocation.current) {
+      initialLocation.current = false;
+      if (location.pathname === '/' && location.hash === '#story') {
+        navigate('/', { replace: true });
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+    if (location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    }
+  }, [location.hash, location.pathname, navigate]);
 
   useEffect(() => {
     if (!supabaseConfigured) return;

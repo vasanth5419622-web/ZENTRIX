@@ -16,11 +16,12 @@ export function ProductCard({ product, onWishlist }: { product: CatalogProduct; 
       </Link>
       {onWishlist && <button className="icon-button wishlist-toggle" aria-label={`Add ${product.name} to wishlist`} onClick={() => onWishlist(product.id)}><Heart size={18} /></button>}
       <div className="product-info">
-        <div className="product-title-line"><Link to={`/products/${product.slug}`}><h3>{product.name}</h3></Link><strong>₹{Number(product.price).toLocaleString('en-IN')}</strong></div>
+        <div className="product-title-line"><Link to={`/products/${product.slug}`}><h3>{product.name}</h3></Link></div>
         <div className="product-meta">
           <span>{product.brand || 'ZENTRIX SELECT'}</span>
           {product.rating !== null && <span className="rating"><Star size={13} fill="currentColor" />{product.rating.toFixed(1)}</span>}
         </div>
+        <div className="product-price-tag"><span>PRICE</span><strong>₹{Number(product.price).toLocaleString('en-IN')}</strong></div>
       </div>
     </article>
   );

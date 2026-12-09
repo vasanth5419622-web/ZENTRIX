@@ -93,6 +93,11 @@ export function CartPage() {
     }
   }
 
+  function removeFromCart(product: CatalogProduct) {
+    if (!window.confirm(`Remove ${product.name} from your shopping bag?`)) return;
+    void setQuantity(product.id, 0);
+  }
+
   async function checkout() {
     setBusy(true);
     setError('');
@@ -126,9 +131,9 @@ export function CartPage() {
                 <Link to={`/products/${product.slug}`} className="cart-image">{product.images[0] ? <img src={product.images[0].image_path} alt={product.images[0].alt_text || product.name} /> : <span>Z</span>}</Link>
                 <div className="cart-line-info"><Link to={`/products/${product.slug}`}><h2>{product.name}</h2></Link><span>{product.sku}</span><strong>{money(product.price)}</strong>
                   {quantity > product.stock_quantity && <span className="warning-text">Only {product.stock_quantity} currently available.</span>}
-                  <div className="quantity-control"><button aria-label={`Decrease ${product.name} quantity`} onClick={() => setQuantity(product.id, quantity - 1)}><Minus size={14} /></button><span>{quantity}</span><button aria-label={`Increase ${product.name} quantity`} disabled={quantity >= product.stock_quantity} onClick={() => setQuantity(product.id, quantity + 1)}><Plus size={14} /></button></div>
+                  <div className="quantity-control"><button aria-label={`Decrease ${product.name} quantity`} onClick={() => quantity === 1 ? removeFromCart(product) : void setQuantity(product.id, quantity - 1)}><Minus size={14} /></button><span>{quantity}</span><button aria-label={`Increase ${product.name} quantity`} disabled={quantity >= product.stock_quantity} onClick={() => setQuantity(product.id, quantity + 1)}><Plus size={14} /></button></div>
                 </div>
-                <button className="icon-button remove-button" aria-label={`Remove ${product.name}`} onClick={() => setQuantity(product.id, 0)}><Trash2 size={17} /></button>
+                <button className="icon-button remove-button" aria-label={`Remove ${product.name}`} onClick={() => removeFromCart(product)}><Trash2 size={17} /></button>
               </article>
             ))}
           </div>

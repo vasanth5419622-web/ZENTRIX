@@ -129,6 +129,10 @@ The volleyball-folder `football_shoes_adidas.png` file was checked and is byte-i
 
 After admin access is enabled, create a category (or use one of the seeded categories), add a product type under it, and add products with actual names, unique SKUs, accurate prices, stock counts, and descriptions. Use the image path beginning with `/images/`, for example `/images/cricket/cricket_bat_ss.png`. Add alt text through the product image record (the product creation form uses the product name as its initial alt text). There is no Supabase Storage requirement for this initial local-image version.
 
+### Optional starter catalog
+
+The optional `supabase/seeds/001_starter_catalog.sql` script adds one product listing for each matching local image (12 products; the duplicate Volleyball/Football shoe image is excluded). It assigns 100 units to each listing and uses approximate Indian retail prices for comparable products because the exact models are not identified by the images. Review the prices, authenticity, specifications, sizes, and stock before treating these listings as real inventory. To use it, open the file in VS Code, copy its full contents, paste them into a new Supabase SQL Editor query, and run it once.
+
 ## 9. Securely configure the first administrator
 
 1. Register the account that should be the administrator.
@@ -201,6 +205,7 @@ Never copy the Supabase service-role key into hosting frontend/build variables.
 | "Supabase is not configured" or empty storefront | Confirm `.env.local` is in the project root, values are correct, and restart Vite. |
 | `Invalid API key` / network error | Re-copy the project URL and public anon/publishable key from the correct Supabase project. |
 | Login succeeds but profile is missing | Confirm migration 0002 and its `auth.users` trigger ran; inspect Supabase Auth logs. |
+| `cart_items_user_id_fkey` when adding to cart | Run `supabase/seeds/002_backfill_missing_profiles.sql` once in the Supabase SQL Editor, then refresh the site. This adds profiles only for existing auth users that are missing one. |
 | RLS denies a query | Verify the correct user is signed in, all migrations ran in order, and the intended policy/function exists. Do not disable RLS to work around it. |
 | Admin dashboard redirects away | Confirm the signed-in account's `profiles.role` is `admin`, then sign out/in and inspect the SQL update result. |
 | Product cannot be added | Create its product type first, check that it belongs to the selected category, and use unique SKU/slug values. |
